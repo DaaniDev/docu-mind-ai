@@ -1,0 +1,5 @@
+# Optional PyTorch engine: DOCUMIND_EMBEDDING_BACKEND=sentence-transformers.
+# Not needed by default; the ONNX engine in requirements.txt runs the same model in a
+# fraction of the memory (~215 MB vs ~830 MB with the model loaded).
+-r requirements.txt
+sentence-transformers>=3.0

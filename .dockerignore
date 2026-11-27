@@ -1,0 +1,15 @@
+# Only backend/requirements.txt, backend/app and backend/scripts are copied into the image.
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+.git
+.github
+data
+frontend
+backend/tests
+backend/data
+docs
+.env
+.env.*

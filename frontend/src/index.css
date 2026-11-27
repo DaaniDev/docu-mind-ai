@@ -1,0 +1,255 @@
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "tailwindcss";
+
+/*
+ * DocuMind design tokens.
+ * Reading-room green for structure, cool paper for the workspace, and one highlighter
+ * yellow reserved for evidence: citation markers and the passages they point to.
+ */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", ui-serif, Georgia, serif;
+
+  --color-lamp-950: #142a24;
+  --color-lamp-900: #1d3b33;
+  --color-lamp-800: #24473e;
+  --color-lamp-700: #2d5247;
+  --color-lamp-500: #5f8277;
+  --color-lamp-300: #a9c2b9;
+  --color-lamp-200: #c9d8d1;
+  --color-lamp-100: #e3ece8;
+
+  --color-paper: #f4f6f2;
+  --color-sheet: #fbfcfa;
+  --color-rule: #d9e0db;
+  --color-rule-strong: #bfcac4;
+  --color-ink: #1c2a26;
+  --color-ink-soft: #4a5a55;
+  --color-ink-faint: #75847f;
+
+  --color-mark: #f3d64a;
+  --color-mark-soft: #fbefb4;
+  --color-mark-deep: #8a6d00;
+
+  --color-alert: #a63d2a;
+  --color-alert-soft: #f6e3de;
+
+  /* Type scale: ~1.2 ratio from a 15px UI base */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.3rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.45rem;
+  --text-read: 1.0625rem;
+  --text-read--line-height: 1.75rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.6rem;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.85rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.15rem;
+
+  --radius-sm: 4px;
+  --radius-md: 7px;
+  --radius-lg: 12px;
+
+  --animate-sweep: sweep 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  --animate-caret: caret 1s steps(2, start) infinite;
+  --animate-indeterminate: indeterminate 1.3s ease-in-out infinite;
+
+  @keyframes sweep {
+    from {
+      background-size: 0% 100%;
+    }
+    to {
+      background-size: 100% 100%;
+    }
+  }
+  @keyframes caret {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+    font-feature-settings: "kern";
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lamp-700);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  ::selection {
+    background: var(--color-mark-soft);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The highlighter: a yellow band that sweeps left to right when evidence is activated. */
+@utility highlighted {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 12%,
+    var(--color-mark-soft) 12%,
+    var(--color-mark-soft) 92%,
+    transparent 92%
+  );
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Answer prose (Literata). Kept small and explicit instead of a typography plugin. */
+@layer components {
+  .answer {
+    @apply font-serif text-read text-ink;
+    font-optical-sizing: auto;
+  }
+  .answer > * + * {
+    margin-top: 0.85em;
+  }
+  .answer h1,
+  .answer h2,
+  .answer h3 {
+    @apply font-serif text-lg font-semibold;
+    margin-top: 1.3em;
+  }
+  .answer ul {
+    list-style: disc;
+    padding-left: 1.3em;
+  }
+  .answer ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .answer li + li {
+    margin-top: 0.3em;
+  }
+  .answer li::marker {
+    color: var(--color-ink-faint);
+  }
+  .answer strong {
+    font-weight: 620;
+  }
+  .answer a:not([data-cite]) {
+    @apply text-lamp-700 underline decoration-lamp-300 underline-offset-2;
+  }
+  .answer code {
+    @apply rounded-sm bg-lamp-100 px-1 py-0.5 text-[0.9em];
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .answer pre {
+    @apply overflow-x-auto rounded-md border border-rule bg-sheet p-3 text-sm;
+  }
+  .answer pre code {
+    @apply bg-transparent p-0;
+  }
+  .answer blockquote {
+    @apply border-l-2 border-rule-strong pl-4 text-ink-soft;
+  }
+  /* Streaming caret, attached to the end of the last text block (or the last list item). */
+  .answer.streaming > :last-child:not(ul, ol, pre, table)::after,
+  .answer.streaming > :is(ul, ol):last-child > li:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 0.15em;
+    transform: translateY(0.18em);
+    background: var(--color-lamp-700);
+    animation: var(--animate-caret);
+  }
+  .answer table {
+    @apply w-full border-collapse font-sans text-sm;
+  }
+  .answer th,
+  .answer td {
+    @apply border-b border-rule px-2 py-1.5 text-left align-top;
+  }
+}
+
+/* Range input: filled track up to the thumb (--pct is set inline). */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-lamp-700) var(--pct),
+    var(--color-rule-strong) var(--pct)
+  );
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-rule-strong);
+}
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-lamp-700);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-sheet);
+  border: 2px solid var(--color-lamp-700);
+}
+.range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-sheet);
+  border: 2px solid var(--color-lamp-700);
+}
+.range:focus-visible {
+  outline: none;
+}
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--color-lamp-200);
+}
+.range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--color-lamp-200);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
